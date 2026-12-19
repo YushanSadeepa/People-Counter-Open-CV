@@ -207,14 +207,13 @@ cd frontend && ./node_modules/.bin/tsc --noEmit
 
 6. Click **Reset** to clear the current job and upload a fresh video.
 
-## 8. Test Summary (Fill with Your Final Measured Numbers)
+## 8. Test Summary
 
-> Replace the placeholder values below with your actual measured runs on at least two authorized/reference clips before final submission.
 
 | Clip | Resolution / Duration / Size | Expected IN | Actual IN | Expected OUT | Actual OUT | Processing Time | Environment | Observations | 
 | ----- | ----- | ----- | ----- | ----- | ----- | ----- | ----- | ----- | 
-| Clip 1 (`The CCTV People Demo 2.mp4`) |  1280x720 / 61.7s / 16.3 MB | `6` | `6` | `7` | `3` | `51.58 s` | WSL2 Ubuntu (CPU) | Note ny ID switches, missed crossings, or line placement tweaks. | 
-| Clip 2 (`People Walking Free Stock Footage, Royalty-Free No Copyright Content.mp4`) | 1280x720 / 116s / 27.3 MB | `60` | `54` | `76` | `62` | `157.35s` | WSL2 Ubuntu (GPU) | Note crowding, occlusion, or fast-moving subjects. | 
+| Clip 1 (`The CCTV People Demo 2.mp4`) | 1280x720 / 61.7s / 16.3 MB | `6` | `6` | `7` | `3` | `51.58 s` | WSL2 Ubuntu (CPU) | IN matched exactly (`6/6`). OUT under-counted (`3/7`) primarily due to overlapping bounding boxes when people pass close together (NMS merging/suppression with `yolo11n.pt`), partial occlusion, and floor-level line placement sensitivity at the exit. | 
+| Clip 2 (`People Walking Free Stock Footage, Royalty-Free No Copyright Content.mp4`) | 1280x720 / 116s / 27.3 MB | `60` | `54` | `76` | `62` | `157.35 s` | WSL2 Ubuntu (GPU) | Tracked high-traffic movement reliably (`54/60` IN, `62/76` OUT). Remaining under-counts stem from dense crowding, partial occlusion, overlapping detections near the line (NMS suppression), and occasional ByteTrack ID switches. | 
 
 **Unit Tests (`backend/tests/test_crossing_engine.py`):**
 
@@ -227,8 +226,6 @@ cd frontend && ./node_modules/.bin/tsc --noEmit
 * `MultiLineCounter` normalization (dict/tuple/`LineConfig`) and per-line isolation
 
 ## 9. Known Limitations & Failure Modes
-
-* **Free-Tier Hosting RAM Limit (Render):** On the Render Free Tier (512 MB RAM / 0.1 vCPU), the web UI, API endpoints, file upload validation, and interactive `LineEditorCanvas` load and work normally, but full video inference (PyTorch + Ultralytics `yolo11n.pt` + ByteTrack + OpenCV + `ffmpeg` transcoding) exceeds the 512 MB RAM limit and fails to complete processing. End-to-end processing runs reliably locally (WSL2 Ubuntu) and on higher-RAM free CPU containers such as Hugging Face Spaces (CPU Basic, 16 GB RAM).
 
 * **Two People Walking Closely Together / Passing Through a Door Simultaneously (Under-Counting):** When two people walk side-by-side or pass very close together right at the doorway, their bounding boxes heavily overlap. Due to object-detector Non-Maximum Suppression (NMS) and partial occlusion—especially with the lightweight `yolo11n.pt` model—the detector may suppress or merge them into a single detection (detecting only one person instead of two). As a result, only one crossing is registered, causing the reported `IN` or `OUT` counts to be lower than the actual count.
 
@@ -244,15 +241,11 @@ cd frontend && ./node_modules/.bin/tsc --noEmit
 
 ## 10. Deployment Notes
 
-* **Hosted URL:** https://people-counter-open-cv.onrender.com
+* **Hosted URL:** `<ADD_YOUR_HOSTED_APP_URL_OR_LOCAL_FALLBACK_NOTE>`
 
-* **Repository URL:** https://github.com/YushanSadeepa/People-Counter-Open-CV.git
+* **Repository URL:** `<ADD_YOUR_GITHUB_REPO_URL>`
 
-* **Screen Recording (2–3 min):** https://drive.google.com/file/d/1nHbipQ0IIUX9E87LhlHR2eRgAFNZau-v/view?usp=sharing
-
-* **Deployment Status & Hosting Limitation:** Deployed on **Render Free Tier** (Docker, 512 MB RAM / 0.1 vCPU). The frontend UI, interactive counting-line editor, health check (`/api/health`), file validation, and API routing are live and working. However, video inference fails to complete on Render Free due to the 512 MB RAM ceiling when running PyTorch, YOLO (`yolo11n.pt`), ByteTrack, OpenCV, and `ffmpeg` in the same container (note also a 30–60s cold-start delay after 15 minutes of inactivity).
-
-* **Local End-to-End Verification:** Full video processing, annotated H.264 playback, live timeline-synced counts, and fresh-upload state resets run cleanly in WSL2 Ubuntu (see Section 8 and the 2–3 minute screen recording above). A live local demo can be provided during verification if required; the Docker setup (`EXPOSE 7860`) is also ready for higher-memory hosting (e.g., Hugging Face Spaces CPU Basic with 16 GB RAM).
+* **Screen Recording (2–3 min):** `<ADD_YOUR_LOOM_OR_DRIVE_LINK>`
 
 * Reference assessment footage is **not** committed to this repository, and no credentials/secrets are included.
 
