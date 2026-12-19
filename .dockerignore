@@ -1,0 +1,9 @@
+.git
+node_modules
+frontend/node_modules
+backend/.venv
+backend/storage/uploads/*
+backend/storage/outputs/*
+*.mp4
+.env
+__pycache__
