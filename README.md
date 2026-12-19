@@ -228,6 +228,8 @@ cd frontend && ./node_modules/.bin/tsc --noEmit
 
 ## 9. Known Limitations & Failure Modes
 
+* **Free-Tier Hosting RAM Limit (Render):** On the Render Free Tier (512 MB RAM / 0.1 vCPU), the web UI, API endpoints, file upload validation, and interactive `LineEditorCanvas` load and work normally, but full video inference (PyTorch + Ultralytics `yolo11n.pt` + ByteTrack + OpenCV + `ffmpeg` transcoding) exceeds the 512 MB RAM limit and fails to complete processing. End-to-end processing runs reliably locally (WSL2 Ubuntu) and on higher-RAM free CPU containers such as Hugging Face Spaces (CPU Basic, 16 GB RAM).
+
 * **Two People Walking Closely Together / Passing Through a Door Simultaneously (Under-Counting):** When two people walk side-by-side or pass very close together right at the doorway, their bounding boxes heavily overlap. Due to object-detector Non-Maximum Suppression (NMS) and partial occlusion—especially with the lightweight `yolo11n.pt` model—the detector may suppress or merge them into a single detection (detecting only one person instead of two). As a result, only one crossing is registered, causing the reported `IN` or `OUT` counts to be lower than the actual count.
 
 * **Line Placement Sensitivity:** Because crossing checks use the **bottom-center (feet)** anchor point, placing the counting line at head/shoulder height instead of floor level can cause missed crossings.
@@ -242,11 +244,15 @@ cd frontend && ./node_modules/.bin/tsc --noEmit
 
 ## 10. Deployment Notes
 
-* **Hosted URL:** `<ADD_YOUR_HOSTED_APP_URL_OR_LOCAL_FALLBACK_NOTE>`
+* **Hosted URL:** https://people-counter-open-cv.onrender.com
 
-* **Repository URL:** `<ADD_YOUR_GITHUB_REPO_URL>`
+* **Repository URL:** https://github.com/YushanSadeepa/People-Counter-Open-CV.git
 
-* **Screen Recording (2–3 min):** `<ADD_YOUR_LOOM_OR_DRIVE_LINK>`
+* **Screen Recording (2–3 min):** https://drive.google.com/file/d/1nHbipQ0IIUX9E87LhlHR2eRgAFNZau-v/view?usp=sharing
+
+* **Deployment Status & Hosting Limitation:** Deployed on **Render Free Tier** (Docker, 512 MB RAM / 0.1 vCPU). The frontend UI, interactive counting-line editor, health check (`/api/health`), file validation, and API routing are live and working. However, video inference fails to complete on Render Free due to the 512 MB RAM ceiling when running PyTorch, YOLO (`yolo11n.pt`), ByteTrack, OpenCV, and `ffmpeg` in the same container (note also a 30–60s cold-start delay after 15 minutes of inactivity).
+
+* **Local End-to-End Verification:** Full video processing, annotated H.264 playback, live timeline-synced counts, and fresh-upload state resets run cleanly in WSL2 Ubuntu (see Section 8 and the 2–3 minute screen recording above). A live local demo can be provided during verification if required; the Docker setup (`EXPOSE 7860`) is also ready for higher-memory hosting (e.g., Hugging Face Spaces CPU Basic with 16 GB RAM).
 
 * Reference assessment footage is **not** committed to this repository, and no credentials/secrets are included.
 
